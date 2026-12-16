@@ -1,80 +1,48 @@
-# Overview
-* Particle filter addresses many problem in applied robotics. Assume we might have moving objects that we want to track. Maybe the objects are fighter jets and missiles, or maybe we are tracking people playing cricket in a field. It doesn't really matter. Let's think about the characteristics of this problem.
-* Multimodal: We want to track zero, one, or more than one object simultaneously
-* Occlusions: One object can hide another, resulting in one measurement for multiple objects.
-* Non-linear behaviour: Aircraft are buffeted by winds, balls move in parabolas, and people collide into each other.
-* Non-linear measurements: Radar gives us the distance to an object. Converting that to an (x,y,z) coordinate requires a square root, which is nonlinear.
-* Non-Gaussian noise: as objects move across a background the computer vision can mistake part of the background for the object.
-* Continuous: the object's position and velocity (i.e. the state space) can smoothly vary over time.
-* Multivariate: we want to track several attributes, such as position, velocity, turn rates, etc.
-* Unknown process model: we may not know the process model of the system
+<p align="center"><img src="assets/banner.svg" width="100%" alt="Particle Filter: Finding a kidnapped car on a map with weighted guesses"></p>
 
+A car has been moved somewhere on a known map. It has a rough GPS fix, its own wheel and yaw-rate readings, and range readings to nearby landmarks. This filter scatters guesses ("particles") around the GPS fix, moves them all the way the car moved, scores each one by how well its view of the landmarks matches what the car actually sees, and keeps the best. After a few steps the survivors sit on top of the true position.
 
-## Project Introduction
-Your robot has been kidnapped and transported to a new location! Luckily it has a map of this location, a (noisy) GPS estimate of its initial location, and lots of (noisy) sensor and control data.
+Unlike a Kalman filter, nothing here assumes the belief is a single bell curve, so it copes with ambiguous places and sharp turns.
 
-In this project you will implement a 2 dimensional particle filter in C++. Your particle filter will be given a map and some initial localization information (analogous to what a GPS would provide). At each time step your filter will also get observation and control data. 
+### How it works
 
-### Formulae
-## Motion Model
-
-![alt text](https://cdn-images-1.medium.com/max/720/1*GT4bfVN82qOPpdCtUwkxig.png)
-
-
-## Observation
-
-![alt_text](https://cdn-images-1.medium.com/max/720/1*uR0dYxOKWHhEPUT6YMGXGg.png)
-![alt_text](https://cdn-images-1.medium.com/max/720/1*nB_6uUWjDKC-pGWToRTQDQ.png)
-
-## Simulation
-
-![alt_text](https://cdn-images-1.medium.com/max/720/1*y92MO5zzieuqxH5-uHD0YQ.png)
-
-## Update Weight
-!alt_text](https://cdn-images-1.medium.com/max/720/1*C8vytZC_jE0unb2TSKRUGw.png)
-
-
-
-
-
-# Implementing the Particle Filter
-The directory structure of this repository is as follows:
-
-```
-root
-|   build.sh
-|   clean.sh
-|   CMakeLists.txt
-|   README.md
-|   run.sh
-|
-|___data
-
-|   |   
-|   |   map_data.txt
-|   
-|   
-|___src
-    |   helper_functions.h
-    |   main.cpp
-    |   map.h
-    |   particle_filter.cpp
-    |   particle_filter.h
+```mermaid
+flowchart LR
+    G["GPS fix<br/>x, y, θ"] --> I["Init<br/>N particles<br/>with Gaussian noise"]
+    I --> P["Predict<br/>bicycle motion model<br/>velocity, yaw rate, dt"]
+    P --> T["Transform each<br/>observation to map frame"]
+    T --> A["Associate<br/>nearest landmark"]
+    A --> W["Weight<br/>multivariate Gaussian<br/>likelihood"]
+    W --> S["Resample<br/>discrete distribution<br/>by weight"]
+    S --> P
+    S --> B(["Best particle"])
 ```
 
-The only file you should modify is `particle_filter.cpp` in the `src` directory. The file contains the scaffolding of a `ParticleFilter` class and some associated methods. Read through the code, the comments, and the header file `particle_filter.h` to get a sense for what this code is expected to do.
+### Result
 
-If you are interested, take a look at `src/main.cpp` as well. This file contains the code that will actually be running your particle filter and calling the associated methods.
+<table>
+<tr><td width="80%" align="center"><img src="Particle_filter_output.png" width="100%" alt="Simulator run: the blue circle (best particle) tracks the car to the end of the course"><br><sub>Simulator run: the blue circle (best particle) tracks the car to the end of the course</sub></td></tr>
+</table>
 
-## Inputs to the Particle Filter
-You can find the inputs to the particle filter in the `data` directory. 
+### Run it
 
-#### The Map*
-`map_data.txt` includes the position of landmarks (in meters) on an arbitrary Cartesian coordinate system. Each row has three columns
-1. x position
-2. y position
-3. landmark id
+```bash
+git clone https://github.com/sharathsrini/Particle-Filter.git
+cd Particle-Filter
+./install-ubuntu.sh     # or install-mac.sh
+./build.sh && ./run.sh  # then start the term 2 simulator, kidnapped vehicle project
+```
 
+### Files
 
+| File | What it does |
+|---|---|
+| [`src/particle_filter.cpp`](src/particle_filter.cpp) | `init`, `prediction`, `dataAssociation`, `updateWeights`, `resample` |
+| [`src/helper_functions.h`](src/helper_functions.h) | Distance, error and map-reading helpers |
+| [`data/map_data.txt`](data/map_data.txt) | Landmark map: x, y, id |
 
+Built during the Udacity Self-Driving Car Engineer Nanodegree; the simulator and scaffolding are Udacity's, the filter is mine.
 
+---
+
+<sub>By <a href="https://github.com/sharathsrini">Sharath Srinivasan</a> · more work at <a href="https://sharathsrini.github.io">sharathsrini.github.io</a></sub>
