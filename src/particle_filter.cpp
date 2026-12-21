@@ -158,8 +158,8 @@ void ParticleFilter::updateWeights(double sensor_range, double std_landmark[],
 
 
       double sigma_X_Squared = std_landmark[0]*std_landmark[0];
-      double sigma_Y_Squared = std_landmark[2]*std_landmark[2];
-      double normalizing_Factor = (1.0/(2.0 * M_PI * std_landmark[0] * std_landmark[0]));
+      double sigma_Y_Squared = std_landmark[1]*std_landmark[1];
+      double normalizing_Factor = (1.0/(2.0 * M_PI * std_landmark[0] * std_landmark[1]));
 
       for (int j = 0; j < transformedObservations.size(); j++){
 	  double trans_Obs_X = transformedObservations[j].x;
