@@ -1,0 +1,5 @@
+steps 1149
+max_err_x 0.7142
+max_err_y 0.6332
+max_err_yaw 0.02096
+mean_pos_err 0.1673
